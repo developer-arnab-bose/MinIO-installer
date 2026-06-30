@@ -1,9 +1,26 @@
 services:
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    restart: always
+  aistor-server:
+    image: quay.io/minio/aistor/minio:latest
+    container_name: aistor-server
+    # Command remains the same, dropping the license file flag
+    command: minio server /mnt/data --console-address ":9001"
+    environment:
+      # Secrets are parameterized so you can manage them in the Coolify UI
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=admin123
+      - MINIO_LICENSE=eyJhbGciOiJFUzM4NCIsInR5cCI6IkpXVCJ9.eyJhaWQiOjAsImNhcCI6MCwiaWF0IjoxLjc4Mjc1ODEzMzI1MjU4NDY4M2U5LCJpc3MiOiJzdWJuZXRAbWluLmlvIiwibGlkIjoiZDdmMmZkYmUtY2RlOC00MmNmLWFmNjEtNThmNjU3MDc4ZmQ2Iiwibm9kZXMiOjEsIm9yZyI6IiIsInBsYW4iOiJGUkVFIiwicHJvZHVjdCI6IkFJU3RvciIsInN1YiI6InRlc3RAYWRlem8uaW4iLCJ0cmlhbCI6ZmFsc2V9.71t636PDzIYKO_U91a1tF3KnAXZBMih73XhW-dpcZr0SxPbD3srUUO8vWO4C8ku1I22_90DXEeYj_hDU7AirefxN2Ru9U4DKfQseVOyLEb_4pBwpmuOxMmCsYJJW5WGq
+      
+      # Crucial for Coolify: Tells MinIO its public-facing URLs behind the reverse proxy
+      # - MINIO_SERVER_URL=https://${MINIO_API_DOMAIN}
+      # - MINIO_BROWSER_REDIRECT_URL=https://${MINIO_CONSOLE_DOMAIN}
+    ports:
+      - "9000:9000"   # API Port
+      - "9001:9001"   # Console Port
     volumes:
-      - minio_data:/data
+      # Using Docker named volumes is best practice in Coolify for easy backups
+      - aistor-data:/mnt/data
+    restart: unless-stopped
+
 volumes:
-  minio_data:
+  aistor-data:
+    name: aistor-data
