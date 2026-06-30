@@ -1,0 +1,9 @@
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    restart: always
+    volumes:
+      - minio_data:/data
+volumes:
+  minio_data:
